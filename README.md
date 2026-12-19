@@ -19,6 +19,3 @@ Module 2: Python foundations.
 | [module7](module7/) | Machine learning | Train/test splits, regression, kNN, decision trees, a restaurant ratings regression, and a Titanic survival classifier |
 | [module8](module8/) | AI-assisted analysis | Exploring the penguins data with an AI assistant, with a prompt log and a check of the AI's numbers |
 
-## Final project
-
-[final_project](final_project/): which genre is most common among the top 100 Steam games of 2025? The folder has the report (README), the notebook, the charts, the cleaning log, and the AI prompt log.
