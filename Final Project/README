@@ -1,0 +1,75 @@
+# Which genre is most common among the top 100 Steam games of 2025?
+
+Question: Among Steam games released in 2025, which genre is most common in the top 100 by estimated owners?
+
+Answer: Action. It appears in 56 of the top 100 games, just ahead of Indie (54).
+
+## Data source and license
+
+-   Dataset:   [Steam Games Dataset](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) by FronkonGames, on Hugging Face.
+-   License:   CC BY 4.0 (credit to the dataset author is given here).
+-   What I used:   the 24,973 games released in 2025, out of 124,146 games in the original file. Only game information is included (names, genres, owner estimates, reviews). There is no personal data.
+-   File in this repo:   `steam_2025.csv` is my filtered copy, created by `make_steam_2025.py`.
+
+## How I picked the top 100
+
+Steam does not publish sales. The dataset only gives an estimated owners range, such as 500000 - 1000000. I ranked games by the high end of that range, and broke ties using the number of positive reviews.
+
+## Cleaning log
+
+1. Started from 24,973 games released in 2025 (1,617 games released in 2026 were left out).
+2. Checked for duplicates: 0 duplicate appIDs.
+3. Release dates were converted to real dates, and all of them fall in 2025.
+4. Estimated owners was text, so I split it into two numbers (owners_low and owners_high). No values failed to convert.
+5. 3,309 games (13.2%) have no genre listed. I kept them in the data, but they cannot be counted in any genre. Only 1 of them has 100,000 or more estimated owners, and none are in the top 100.
+6. 10,293 games have estimated owners of 0 - 0. I kept them, but they cannot reach the top 100.
+7. A game can have several genres, so I split the genres into one row per game and genre.
+8. Data check: 7 of the top 100 games have under 1000 positive reviews, and 2 have under 100 (Supreme Ruler Global Outbreak and Cursed Dawn). Their owner estimates look too high. I kept them in the main result, and the sensitivity check below shows the answer does not change if they are removed.
+
+## Findings
+
+### 1. Action is the most common genre in the top 100
+
+
+Action appears in 56 of the top 100 games, followed by Indie (54), RPG (44), Adventure (41), and Simulation (39). The counts add up to more than 100 because one game can have several genres.
+
+### 2. The top games look different from all 2025 releases
+
+
+About 37% of all 2025 games with a genre are Action, but 56% of the top 100 are. RPG, Simulation, and Strategy are also more common in the top 100. Indie and Casual games are much less common in the top 100 than among all releases.
+
+I used a binomial test to check whether 56 Action games out of 100 is more than we would expect at the 37% rate. The p-value is about 0.0001, far below 0.05, so the gap is very unlikely to be luck. This does not mean Action games cause popularity, and the top 100 is not a random sample, so I treat the test as a rough check.
+
+### 3. Most 2025 releases have very few owners
+
+96.1% of 2025 games have an estimated 20,000 owners or fewer, so the top 100 is a very small group at the top.
+
+### Does the answer depend on how I ranked the games?
+
+| Version | Top 3 genres |
+|---|---|
+| Main method (tie-break: positive reviews) | Action 56, Indie 54, RPG 44 |
+| Tie-break by peak players | Action 58, Indie 54, Adventure 42 |
+| Without games under 100 positive reviews | Action 56, Indie 53, RPG 45 |
+| Without games under 1000 positive reviews | Action 55, Indie 52, RPG 42 |
+
+Action is first and Indie is second in all four versions. The gap is small, about 2 to 4 games.
+
+## Limitations
+
+- Estimated owners is an estimate in ranges, not real sales, so the top 100 is approximate and some ranks are decided by a tie-break.
+- A few top games have owner estimates that look too high, such as games with only a handful of reviews.
+- Steam labels such as Early Access and Free To Play are counted as genres in this data.
+- The data only covers games released in 2025, so it does not describe older games.
+- This is one dataset from one source, and I could not check it against Steam directly.
+
+## How to run
+
+1. Install Python packages: `pip install pandas matplotlib scipy` (and `pyarrow` if you want to rebuild the CSV).
+2. Open `final_project.ipynb` in Jupyter. Keep `steam_2025.csv` in the same folder
+3. Click Kernel > Restart & Run All.
+4. To rebuild `steam_2025.csv` from scratch, download the parquet file from the Hugging Face link above and run `make_steam_2025.py`.
+
+## AI use
+
+I used Claude to help write the code, the data checks, and the first draft of this report. I ran the notebook and checked the numbers. The prompts are listed in `ai_prompt_log.md`.
